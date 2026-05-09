@@ -27,7 +27,7 @@ SNAPSHOT_PATH = os.path.join(SNAPSHOT_DIR, SNAPSHOT_NAME)
 MODEL_PATH           = "eye_model_finetuned.h5"
 LSTM_MODEL_PATH      = "lstm_drowsiness_model.h5"
 SEQUENCE_LENGTH      = 30
-LSTM_THRESHOLD       = 0.78
+LSTM_THRESHOLD       = 0.9
 TASK_FILE            = "face_landmarker.task"
 IMG_SIZE             = (96, 96)
 
@@ -43,7 +43,7 @@ CALIB_MIN_EAR        = 0.15   # ignore EAR samples below this during calibration
 MAR_CALIB_DURATION   = 2.0    # seconds — MAR calibration after EAR calib finishes
 MAR_CALIB_MAX        = 0.65   # ignore MAR samples above this during calibration (extreme open)
 MAR_CALIB_MIN        = 0.01    # ignore near-zero samples (face not ready)
-YAWN_MIN_DURATION    = 2.2     # seconds of MAR > threshold = confirmed yawn
+YAWN_MIN_DURATION    = 1.8     # seconds of MAR > threshold = confirmed yawn
 YAWN_COOLDOWN        = 2.0     # seconds — min gap between yawn counts
 YAWN_DROWSY_COUNT    = 3      # yawns within window triggers drowsy
 YAWN_DROWSY_WINDOW   = 10.0    # seconds — rolling window for yawn-based drowsy
@@ -418,7 +418,7 @@ def main():
                 else:
                     if mar_calib_samples:
                         mar_closed_avg = sum(mar_calib_samples) / len(mar_calib_samples)
-                        mar_threshold  = mar_closed_avg * 40.0
+                        mar_threshold  = mar_closed_avg *20.0
                         print(f"MAR calib → closed_avg={mar_closed_avg:.3f}  threshold={mar_threshold:.3f}")
                     else:
                         print("MAR calib warning: no valid samples. Using default 0.55.")
@@ -536,7 +536,7 @@ def main():
             payload["cameraFrameUrl"] = current_snapshot_url
 
         event_type = None
-        if is_eye_drowsy:
+        if is_drowsy:
             event_type = "drowsy"
         elif is_yawning:
             event_type = "yawn"
